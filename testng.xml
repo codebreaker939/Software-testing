@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PrestaShop Critical Scenarios Suite" verbose="1">
+    <listeners>
+        <listener class-name="listeners.TestListener"/>
+    </listeners>
+    <test name="E2E Workflows">
+        <classes>
+            <class name="tests.CatalogueWorkflowTest"/>
+            <class name="tests.ProductCustomizationTest"/>
+            <class name="tests.CustomerAccountTest"/>
+            <class name="tests.GuestCheckoutTest"/>
+            <class name="tests.OrderHistoryReorderTest"/>
+            <class name="tests.BackOfficePromoTest"/>
+        </classes>
+    </test>
+</suite>
