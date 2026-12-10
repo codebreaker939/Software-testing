@@ -2,7 +2,6 @@ package pages;
 
 import base.BasePage;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 
 import java.util.List;
@@ -12,32 +11,32 @@ public class CheckoutPage extends BasePage {
     private final By firstNameInput = By.cssSelector("#customer-form input[name='firstname']");
     private final By lastNameInput = By.cssSelector("#customer-form input[name='lastname']");
     private final By emailInput = By.cssSelector("#customer-form input[name='email']");
-    private final By privacyCheckboxes = By.cssSelector("#customer-form input[type='checkbox']");
+    private final By requiredPrivacyCheckboxes = By.cssSelector("#customer-form input[name='psgdpr'], #customer-form input[name='customer_privacy']");
     private final By personalInfoContinueBtn = By.cssSelector("#customer-form button[name='continue']");
 
-    private final By address1Input = By.cssSelector("input[name='address1']");
-    private final By cityInput = By.cssSelector("input[name='city']");
-    private final By stateSelect = By.cssSelector("select[name='id_state']");
-    private final By postcodeInput = By.cssSelector("input[name='postcode']");
+    private final By address1Input = By.cssSelector("#checkout-addresses-step input[name='address1']");
+    private final By cityInput = By.cssSelector("#checkout-addresses-step input[name='city']");
+    private final By stateSelect = By.cssSelector("#checkout-addresses-step select[name='id_state']");
+    private final By postcodeInput = By.cssSelector("#checkout-addresses-step input[name='postcode']");
     private final By confirmAddressBtn = By.cssSelector("button[name='confirm-addresses']");
 
     private final By confirmDeliveryBtn = By.cssSelector("button[name='confirmDeliveryOption']");
 
-    private final By paymentOptions = By.cssSelector("input[name='payment-option']");
+    private final By paymentOptions = By.cssSelector("#checkout-payment-step input[name='payment-option']");
     private final By termsCheckbox = By.id("conditions_to_approve[terms-and-conditions]");
     private final By placeOrderBtn = By.cssSelector("#payment-confirmation button[type='submit']");
 
-    private final By orderConfirmationHeader = By.cssSelector("#content-hook_order_confirmation h3.card-title");
-    private final By orderReferenceText = By.id("order-reference-value");
+    private final By orderConfirmationHeader = By.cssSelector("h1.page-title-section");
+    private final By orderReferenceText = By.cssSelector(".order-confirmation__details-list li:first-child");
 
     public CheckoutPage fillGuestPersonalInformation(String firstName, String lastName, String email) {
         jsClick(genderMrRadio);
         type(firstNameInput, firstName);
         type(lastNameInput, lastName);
         type(emailInput, email);
-        for (WebElement cb : driver.findElements(privacyCheckboxes)) {
+        for (WebElement cb : driver.findElements(requiredPrivacyCheckboxes)) {
             if (!cb.isSelected()) {
-                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", cb);
+                jsClick(cb);
             }
         }
         click(personalInfoContinueBtn);
@@ -46,7 +45,9 @@ public class CheckoutPage extends BasePage {
     }
 
     public CheckoutPage fillShippingAddress(String street, String city, String state, String zip) {
-        if (!driver.findElements(address1Input).isEmpty() && driver.findElement(address1Input).isDisplayed()) {
+        waitForVisible(confirmAddressBtn);
+        List<WebElement> addrFields = driver.findElements(address1Input);
+        if (!addrFields.isEmpty() && addrFields.get(0).isDisplayed()) {
             type(address1Input, street);
             type(cityInput, city);
             List<WebElement> states = driver.findElements(stateSelect);
@@ -67,13 +68,14 @@ public class CheckoutPage extends BasePage {
     }
 
     public CheckoutPage completePaymentAndPlaceOrder() {
+        waitForVisible(termsCheckbox);
         List<WebElement> options = driver.findElements(paymentOptions);
         if (!options.isEmpty()) {
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", options.get(0));
+            jsClick(options.get(0));
         }
         jsClick(termsCheckbox);
         click(placeOrderBtn);
-        waitForVisible(orderConfirmationHeader);
+        waitForVisible(orderReferenceText);
         log.info("Order submitted successfully.");
         return this;
     }
@@ -83,12 +85,6 @@ public class CheckoutPage extends BasePage {
     }
 
     public String getOrderReference() {
-        String raw = getText(orderReferenceText);
-        return raw.replace("Order reference:", "").trim();
-    }
-
-    private void jsClick(By locator) {
-        WebElement el = driver.findElement(locator);
-        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", el);
+        return getText(orderReferenceText).replace("Order reference:", "").trim();
     }
 }

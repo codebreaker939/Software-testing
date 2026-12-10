@@ -1,0 +1,13 @@
+Requirement ID,Module,Requirement Description,Test Case ID,Automation Tool,Test Artifact,Execution Status
+REQ-01,Catalogue,Multi-faceted product search & AJAX filtering,TC-SEL-01,Selenium (TestNG),selenium-pom-framework/.../CatalogueWorkflowTest.java,PASS
+REQ-02,Catalogue,Catalogue price sorting (ascending order validation),TC-SEL-01,Selenium (TestNG),selenium-pom-framework/.../CatalogueWorkflowTest.java,PASS
+REQ-03,Product,Product text customization prerequisite before cart enablement,TC-SEL-02,Selenium (TestNG),selenium-pom-framework/.../ProductCustomizationTest.java,PASS
+REQ-04,Product,Quantity updates & cart modal subtotal calculation accuracy,TC-SEL-02,Selenium (TestNG),selenium-pom-framework/.../ProductCustomizationTest.java,PASS
+REQ-05,Customer,Dynamic customer account registration & credential authentication,TC-SEL-03,Selenium (TestNG),selenium-pom-framework/.../CustomerAccountTest.java,PASS
+REQ-06,Customer,Customer address book creation & cross-session persistence,TC-SEL-03,Selenium (TestNG),selenium-pom-framework/.../CustomerAccountTest.java,PASS
+REQ-07,Order,Guest end-to-end checkout & Order Reference ID generation,TC-SEL-04,Selenium (TestNG),selenium-pom-framework/.../GuestCheckoutTest.java,PASS
+REQ-08,Order,Order history tracking & one-click reorder cart repopulation,TC-SEL-05,Selenium (TestNG),selenium-pom-framework/.../OrderHistoryReorderTest.java,PASS
+REQ-09,Admin,Back-Office Cart Rule creation & Front-Office discount redemption,TC-SEL-06,Selenium (TestNG),selenium-pom-framework/.../BackOfficePromoTest.java,PASS
+REQ-10,Order,AJAX POST /cart XHR contract (200 OK) & invalid promo rejection,TC-CYP-01,Cypress,cypress-e2e/cypress/e2e/cart_checkout_xhr.cy.js,PASS
+REQ-11,Order,Mandatory checkout personal info HTML5 field validation,TC-CYP-01,Cypress,cypress-e2e/cypress/e2e/cart_checkout_xhr.cy.js,PASS
+REQ-12,Performance,"Concurrent catalogue search load, add-to-cart spike & soak stability","JM-01, JM-02, JM-03",Apache JMeter,jmeter-performance/test-plans/01..03_*.jmx,PASS

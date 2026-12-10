@@ -3,6 +3,7 @@ package base;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -51,15 +52,54 @@ public abstract class BasePage {
     }
 
     protected void click(By locator) {
-        WebElement el = waitForClickable(locator);
+        click(waitForClickable(locator));
+    }
+
+    protected void click(WebElement el) {
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", el);
-        el.click();
+        try {
+            el.click();
+        } catch (ElementClickInterceptedException e) {
+            log.debug("Click intercepted; falling back to JS click.");
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", el);
+        }
+    }
+
+    protected void jsClick(By locator) {
+        WebElement el = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
+        jsClick(el);
+    }
+
+    protected void jsClick(WebElement el) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", el);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", el);
+    }
+
+    protected double parsePrice(String text) {
+        String cleaned = text.replaceAll("[^0-9.,]", "").trim();
+        if (cleaned.contains(",") && !cleaned.contains(".")) {
+            cleaned = cleaned.replace(",", ".");
+        } else {
+            cleaned = cleaned.replace(",", "");
+        }
+        return Double.parseDouble(cleaned);
     }
 
     protected void type(By locator, String text) {
         WebElement el = waitForVisible(locator);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", el);
         el.clear();
         el.sendKeys(text);
+    }
+
+    protected void setValue(By locator, String value) {
+        WebElement el = waitForVisible(locator);
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'});" +
+                "arguments[0].value = arguments[1];" +
+                "arguments[0].dispatchEvent(new Event('input', {bubbles:true}));" +
+                "arguments[0].dispatchEvent(new Event('change', {bubbles:true}));",
+                el, value);
     }
 
     protected String getText(By locator) {

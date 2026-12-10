@@ -1,0 +1,14 @@
+{
+  "name": "prestashop-cypress-e2e",
+  "version": "1.0.0",
+  "description": "PrestaShop 9.2.1 Hummingbird Cypress E2E & XHR Interception Suite",
+  "private": true,
+  "scripts": {
+    "test": "cypress run",
+    "open": "cypress open"
+  },
+  "devDependencies": {
+    "cypress": "^13.16.0"
+  }
+}
+

@@ -1,0 +1,17 @@
+# Build & test outputs
+target/
+results/
+jmeter.log
+*.log
+
+# Node / Cypress
+node_modules/
+cypress/screenshots/
+cypress/videos/
+
+# OS & IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
