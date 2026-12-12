@@ -1,8 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        PATH = "/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
+    }
+
     options {
-        timestamps()
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '15'))
     }
@@ -25,7 +28,12 @@ pipeline {
         stage('Cypress E2E Suite') {
             steps {
                 dir('cypress-e2e') {
-                    sh 'unset ELECTRON_RUN_AS_NODE && npm ci && npx cypress run'
+                    sh '''
+                        export NVM_DIR="$HOME/.nvm"
+                        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+                        unset ELECTRON_RUN_AS_NODE
+                        ([ -f package-lock.json ] && npm ci || npm install) && npx cypress run
+                    '''
                 }
             }
         }
@@ -33,7 +41,7 @@ pipeline {
         stage('JMeter Non-GUI Smoke & Report') {
             steps {
                 dir('jmeter-performance') {
-                    sh 'rm -rf results/html-report && mkdir -p results && jmeter -n -t test-plans/01_Catalogue_Search_Load.jmx -Jthreads=5 -Jrampup=5 -Jduration=15 -l results/jenkins.jtl -e -o results/html-report'
+                    sh 'rm -rf results/html-report results/jenkins.jtl && mkdir -p results && jmeter -n -t test-plans/01_Catalogue_Search_Load.jmx -Jthreads=5 -Jrampup=5 -Jduration=15 -l results/jenkins.jtl -e -o results/html-report'
                 }
             }
         }
@@ -72,4 +80,3 @@ pipeline {
         }
     }
 }
-
